@@ -1,64 +1,162 @@
 <!doctype html>
 <html lang="en">
-    <head>
-        <meta charset="utf-8">
-        <meta http-equiv="X-UA-Compatible" content="IE=edge">
-        <meta name="viewport" content="initial-scale=1,user-scalable=no,maximum-scale=1,width=device-width">
-        <meta name="mobile-web-app-capable" content="yes">
-        <meta name="apple-mobile-web-app-capable" content="yes">
-        <link rel="stylesheet" href="./resources/ol.css">
-        <link rel="stylesheet" href="resources/fontawesome-all.min.css">
-        <link href="resources/photon-geocoder-autocomplete.min.css" rel="stylesheet">
-        <link rel="stylesheet" href="./resources/ol-layerswitcher.css">
-        <link rel="stylesheet" href="./resources/qgis2web.css">
-        <style>
-        html, body {
-            background-color: #ffffff;
-        }
-        .ol-control > * {
-            background-color: #f8f8f8!important;
-            color: #444444!important;
-            border-radius: 0px;
-        }
-        .ol-attribution a, .gcd-gl-input::placeholder, .search-layer-input-search::placeholder {
-            color: #444444!important;
-        }
-        .search-layer-input-search {
-            background-color: #f8f8f8!important;
-        }
-        .ol-control > *:focus, .ol-control >*:hover {
-            background-color: rgba(248, 248, 248, 0.7)!important;
-        } 
-        .ol-control {
-            background-color: rgba(255,255,255,.4) !important;
-            padding: 2px !important;
-        } 
-        </style>
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="initial-scale=1,user-scalable=no,maximum-scale=1,width=device-width">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
 
-        <style>
-        #map {
-            width: 1444px;
-            height: 723px;
-        }
-        </style>
-        <title></title>
-    </head>
-    <body>
-        <div id="map">
-            <div id="popup" class="ol-popup">
-                <a href="#" id="popup-closer" class="ol-popup-closer"></a>
-                <div id="popup-content"></div>
-            </div>
+    <!-- CSS -->
+    <link rel="stylesheet" href="./resources/ol.css">
+    <link rel="stylesheet" href="./resources/ol-layerswitcher.css">
+    <link rel="stylesheet" href="./resources/qgis2web.css">
+    <link rel="stylesheet" href="resources/fontawesome-all.min.css">
+    <link rel="stylesheet" href="resources/photon-geocoder-autocomplete.min.css">
+
+    <style>
+      html, body {
+        margin: 0;
+        padding: 0;
+        background-color: #ffffff;
+        height: 100%;
+        font-family: sans-serif;
+      }
+      #container {
+        display: flex;
+        flex-direction: row;
+        height: 100vh;
+        width: 100vw;
+      }
+      #sidebar {
+        width: 250px;
+        background-color: #f4f4f4;
+        border-right: 1px solid #ccc;
+        padding: 15px;
+        box-sizing: border-box;
+      }
+      #map {
+        flex-grow: 1;
+        height: 100%;
+      }
+      label {
+        display: block;
+        margin-top: 10px;
+        font-weight: 600;
+        color: #333;
+      }
+      select {
+        width: 100%;
+        padding: 5px;
+        margin-top: 5px;
+        border-radius: 4px;
+        border: 1px solid #ccc;
+      }
+      .ol-control > * {
+        background-color: #f8f8f8 !important;
+        color: #444 !important;
+        border-radius: 0px;
+      }
+      .ol-control {
+        background-color: rgba(255,255,255,.4) !important;
+        padding: 2px !important;
+      }
+    </style>
+
+    <title>QGIS2Web Map with Layer/Attribute Panel</title>
+  </head>
+  <body>
+    <div id="container">
+      <div id="sidebar">
+        <h3>Data Explorer</h3>
+        <label for="layerSelect">Select Layer</label>
+        <select id="layerSelect">
+          <option value="">-- choose a layer --</option>
+        </select>
+
+        <label for="attributeSelect">Select Attribute</label>
+        <select id="attributeSelect">
+          <option value="">-- choose an attribute --</option>
+        </select>
+      </div>
+
+      <div id="map">
+        <div id="popup" class="ol-popup">
+          <a href="#" id="popup-closer" class="ol-popup-closer"></a>
+          <div id="popup-content"></div>
         </div>
-        <script src="resources/qgis2web_expressions.js"></script>
-        <script src="./resources/functions.js"></script>
-        <script src="./resources/ol.js"></script>
-        <script src="./resources/ol-layerswitcher.js"></script>
-        <script src="resources/photon-geocoder-autocomplete.min.js"></script>
-        <script src="layers/kalyani_plotboundaryplot_140725_1.js"></script><script src="layers/kalyani_neighbourhood__neighbourhood_05_2.js"></script><script src="layers/kalyani_waterbodywaterway_140725_3.js"></script><script src="layers/kalyani_buildingsbuilding_main_bu_4.js"></script><script src="layers/kalyani_roadsroad_5.js"></script><script src="layers/kalyani_vegetationtree_6.js"></script>
-        <script src="styles/kalyani_plotboundaryplot_140725_1_style.js"></script><script src="styles/kalyani_neighbourhood__neighbourhood_05_2_style.js"></script><script src="styles/kalyani_waterbodywaterway_140725_3_style.js"></script><script src="styles/kalyani_buildingsbuilding_main_bu_4_style.js"></script><script src="styles/kalyani_roadsroad_5_style.js"></script><script src="styles/kalyani_vegetationtree_6_style.js"></script>
-        <script src="./layers/layers.js" type="text/javascript"></script> 
-        <script src="./resources/Autolinker.min.js"></script>
-        <script src="./resources/qgis2web.js"></script>
-    </body>
+      </div>
+    </div>
+
+    <!-- JS dependencies -->
+    <script src="resources/qgis2web_expressions.js"></script>
+    <script src="./resources/functions.js"></script>
+    <script src="./resources/ol.js"></script>
+    <script src="./resources/ol-layerswitcher.js"></script>
+    <script src="resources/photon-geocoder-autocomplete.min.js"></script>
+    <script src="./resources/Autolinker.min.js"></script>
+
+    <!-- Layer and style scripts -->
+    <script src="layers/kalyani_plotboundaryplot_140725_1.js"></script>
+    <script src="layers/kalyani_neighbourhood__neighbourhood_05_2.js"></script>
+    <script src="layers/kalyani_waterbodywaterway_140725_3.js"></script>
+    <script src="layers/kalyani_buildingsbuilding_main_bu_4.js"></script>
+    <script src="layers/kalyani_roadsroad_5.js"></script>
+    <script src="layers/kalyani_vegetationtree_6.js"></script>
+
+    <script src="styles/kalyani_plotboundaryplot_140725_1_style.js"></script>
+    <script src="styles/kalyani_neighbourhood__neighbourhood_05_2_style.js"></script>
+    <script src="styles/kalyani_waterbodywaterway_140725_3_style.js"></script>
+    <script src="styles/kalyani_buildingsbuilding_main_bu_4_style.js"></script>
+    <script src="styles/kalyani_roadsroad_5_style.js"></script>
+    <script src="styles/kalyani_vegetationtree_6_style.js"></script>
+
+    <script src="./layers/layers.js"></script>
+    <script src="./resources/qgis2web.js"></script>
+
+    <script>
+      // Wait for map and layers to load
+      window.onload = function() {
+        const layerSelect = document.getElementById('layerSelect');
+        const attributeSelect = document.getElementById('attributeSelect');
+
+        // layersList is defined in qgis2web.js
+        if (typeof layersList === 'undefined') {
+          console.error('layersList not found');
+          return;
+        }
+
+        // Populate layer dropdown
+        layersList.forEach((layer, index) => {
+          const opt = document.createElement('option');
+          opt.value = index;
+          opt.text = layer.get('title') || `Layer ${index + 1}`;
+          layerSelect.appendChild(opt);
+        });
+
+        // When a layer is selected, populate attribute dropdown
+        layerSelect.addEventListener('change', function() {
+          attributeSelect.innerHTML = '<option value="">-- choose an attribute --</option>';
+
+          const selectedIndex = this.value;
+          if (selectedIndex === '') return;
+
+          const selectedLayer = layersList[selectedIndex];
+          const source = selectedLayer.getSource();
+
+          // Try to get one feature to extract attributes
+          const features = source.getFeatures();
+          if (features.length === 0) return;
+
+          const attrs = Object.keys(features[0].getProperties()).filter(a => a !== 'geometry');
+          attrs.forEach(attr => {
+            const opt = document.createElement('option');
+            opt.value = attr;
+            opt.text = attr;
+            attributeSelect.appendChild(opt);
+          });
+        });
+      };
+    </script>
+  </body>
 </html>
