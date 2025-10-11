@@ -112,7 +112,7 @@
       }
     </style>
 
-    <title>QGIS2Web Map with Attribute Visualization and Legend</title>
+    <title>QGIS2Web Buildings Layer with Legend</title>
   </head>
   <body>
     <div id="container">
@@ -137,7 +137,7 @@
           </div>
         </div>
 
-        <!-- Dynamic Legend -->
+        <!-- Legend -->
         <div id="legend" style="display:none;"></div>
 
         <div id="footer">
@@ -183,40 +183,28 @@
           return;
         }
 
-        // Populate layer dropdown
+        // Populate only "kalyani_buildings" as the selectable layer
         layersList.forEach((layer, index) => {
-          const opt = document.createElement('option');
-          let name = '';
-
-          if (layer.get('title')) {
-            name = layer.get('title');
-          } else if (layer.values_ && layer.values_.title) {
-            name = layer.values_.title;
-          } else {
-            name = layer.get('name') || `Layer ${index + 1}`;
-            name = name.replace(/^lyr_/, '').replace(/_/g, ' ');
+          const layerName = layer.get('name') || layer.get('title') || '';
+          if (layerName.toLowerCase().includes('buildings')) {
+            const opt = document.createElement('option');
+            opt.value = index;
+            opt.text = layerName.replace(/^lyr_/, '').replace(/_/g, ' ').trim();
+            layerSelect.appendChild(opt);
           }
-
-          opt.value = index;
-          opt.text = name.trim();
-          layerSelect.appendChild(opt);
         });
 
         // Populate attributes when layer changes
         layerSelect.addEventListener('change', function() {
           attributeSelect.innerHTML = '<option value="">-- choose an attribute --</option>';
-          legend.style.display = 'none'; // hide legend
+          legend.style.display = 'none';
           const selectedIndex = this.value;
           if (selectedIndex === '') return;
 
           const selectedLayer = layersList[selectedIndex];
-          const source = selectedLayer.getSource();
-          const features = source.getFeatures();
+          const features = selectedLayer.getSource().getFeatures();
 
-          if (!features || features.length === 0) {
-            console.warn('No features found in this layer.');
-            return;
-          }
+          if (!features || features.length === 0) return;
 
           const attrs = Object.keys(features[0].getProperties()).filter(a => a !== 'geometry');
           attrs.forEach(attr => {
@@ -227,50 +215,44 @@
           });
         });
 
-        // Attribute selection - dynamic symbology + legend
+        // Dynamic color coding + legend for buildings
         attributeSelect.addEventListener('change', function() {
           const layerIndex = layerSelect.value;
           const attribute = this.value;
           if (layerIndex === '' || attribute === '') return;
 
           const selectedLayer = layersList[layerIndex];
-          const source = selectedLayer.getSource();
-          const features = source.getFeatures();
+          const features = selectedLayer.getSource().getFeatures();
 
           if (!features || features.length === 0) return;
 
-          // Get unique attribute values
+          // Unique attribute values
           const values = [...new Set(features.map(f => f.get(attribute)))].filter(v => v !== undefined && v !== null);
 
-          // Generate color palette
-          const colors = ['#ff4d4d', '#ffa64d', '#ffff4d', '#80ff80', '#4dd2ff', '#b84dff'];
+          // Simple color palette
+          const colors = ['#ff9999','#ffcc99','#ffff99','#99ff99','#99ccff','#cc99ff'];
           const valueColorMap = {};
-          values.forEach((v, i) => valueColorMap[v] = colors[i % colors.length]);
+          values.forEach((v,i) => valueColorMap[v] = colors[i % colors.length]);
 
-          // Apply style to layer
+          // Apply style
           selectedLayer.setStyle(function(feature) {
             const val = feature.get(attribute);
             const color = valueColorMap[val] || '#cccccc';
             return new ol.style.Style({
-              stroke: new ol.style.Stroke({ color: color, width: 2 }),
-              fill: new ol.style.Fill({ color: color + '55' })
+              fill: new ol.style.Fill({ color: color + '88' }),
+              stroke: new ol.style.Stroke({ color: '#333', width: 1 })
             });
           });
 
-          // Build and show legend
+          // Build legend
           legend.innerHTML = `<h4>${attribute}</h4>`;
           values.forEach(v => {
             const item = document.createElement('div');
             item.className = 'legend-item';
-            item.innerHTML = `
-              <div class="legend-color" style="background-color:${valueColorMap[v]}"></div>
-              <span>${v}</span>
-            `;
+            item.innerHTML = `<div class="legend-color" style="background-color:${valueColorMap[v]}"></div><span>${v}</span>`;
             legend.appendChild(item);
           });
           legend.style.display = 'block';
-
-          console.log(`Applied color coding and legend for ${attribute} in layer ${selectedLayer.get('title') || selectedLayer.get('name')}`);
         });
 
         if (typeof map !== 'undefined') map.updateSize();
