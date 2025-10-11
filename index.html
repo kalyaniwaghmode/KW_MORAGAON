@@ -82,7 +82,7 @@
       }
     </style>
 
-    <title>QGIS2Web Map with Layer/Attribute Panel</title>
+    <title>QGIS2Web Map with Attribute Visualization</title>
   </head>
   <body>
     <div id="container">
@@ -192,10 +192,43 @@
           });
         });
 
-        // Fix OpenLayers sizing after layout
-        if (typeof map !== 'undefined') {
-          map.updateSize();
-        }
+        // Attribute selection - dynamic symbology
+        attributeSelect.addEventListener('change', function() {
+          const layerIndex = layerSelect.value;
+          const attribute = this.value;
+          if (layerIndex === '' || attribute === '') return;
+
+          const selectedLayer = layersList[layerIndex];
+          const source = selectedLayer.getSource();
+          const features = source.getFeatures();
+
+          if (!features || features.length === 0) return;
+
+          // Get unique attribute values
+          const values = [...new Set(features.map(f => f.get(attribute)))].filter(v => v !== undefined && v !== null);
+
+          // Generate a simple color palette
+          const colors = ['#ff4d4d', '#ffa64d', '#ffff4d', '#80ff80', '#4dd2ff', '#b84dff'];
+
+          const valueColorMap = {};
+          values.forEach((v, i) => {
+            valueColorMap[v] = colors[i % colors.length];
+          });
+
+          // Apply new style to the layer
+          selectedLayer.setStyle(function(feature) {
+            const val = feature.get(attribute);
+            const color = valueColorMap[val] || '#cccccc';
+            return new ol.style.Style({
+              stroke: new ol.style.Stroke({ color: color, width: 2 }),
+              fill: new ol.style.Fill({ color: color + '55' })
+            });
+          });
+
+          console.log(`Applied color coding to ${attribute} in layer ${selectedLayer.get('title') || selectedLayer.get('name')}`);
+        });
+
+        if (typeof map !== 'undefined') map.updateSize();
       }, 1000);
     </script>
   </body>
