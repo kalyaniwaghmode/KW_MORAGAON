@@ -128,7 +128,23 @@ setTimeout(() => {
   layersList.forEach((layer, index) => {
     const opt = document.createElement('option');
     opt.value = index;
-    opt.text = layer.get('title') || `Layer ${index + 1}`;
+    layersList.forEach((layer, index) => {
+  const opt = document.createElement('option');
+
+  let name = '';
+  if (layer.get('title')) {
+    name = layer.get('title');
+  } else if (layer.values_ && layer.values_.title) {
+    name = layer.values_.title;
+  } else {
+    name = layer.get('name') || `Layer ${index + 1}`;
+    name = name.replace(/^lyr_/, '').replace(/_/g, ' ');
+  }
+
+  opt.value = index;
+  opt.text = name.trim();
+  layerSelect.appendChild(opt);
+});
     layerSelect.appendChild(opt);
   });
 
