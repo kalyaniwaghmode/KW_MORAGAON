@@ -115,48 +115,48 @@
     <script src="./resources/qgis2web.js"></script>
 
     <script>
-      // Wait for map and layers to load
-      window.onload = function() {
-        const layerSelect = document.getElementById('layerSelect');
-        const attributeSelect = document.getElementById('attributeSelect');
+setTimeout(() => {
+  const layerSelect = document.getElementById('layerSelect');
+  const attributeSelect = document.getElementById('attributeSelect');
 
-        // layersList is defined in qgis2web.js
-        if (typeof layersList === 'undefined') {
-          console.error('layersList not found');
-          return;
-        }
+  if (typeof layersList === 'undefined' || layersList.length === 0) {
+    console.error('layersList not found or empty');
+    return;
+  }
 
-        // Populate layer dropdown
-        layersList.forEach((layer, index) => {
-          const opt = document.createElement('option');
-          opt.value = index;
-          opt.text = layer.get('title') || `Layer ${index + 1}`;
-          layerSelect.appendChild(opt);
-        });
+  // Populate layer dropdown
+  layersList.forEach((layer, index) => {
+    const opt = document.createElement('option');
+    opt.value = index;
+    opt.text = layer.get('title') || `Layer ${index + 1}`;
+    layerSelect.appendChild(opt);
+  });
 
-        // When a layer is selected, populate attribute dropdown
-        layerSelect.addEventListener('change', function() {
-          attributeSelect.innerHTML = '<option value="">-- choose an attribute --</option>';
+  // Populate attributes when layer changes
+  layerSelect.addEventListener('change', function() {
+    attributeSelect.innerHTML = '<option value="">-- choose an attribute --</option>';
 
-          const selectedIndex = this.value;
-          if (selectedIndex === '') return;
+    const selectedIndex = this.value;
+    if (selectedIndex === '') return;
 
-          const selectedLayer = layersList[selectedIndex];
-          const source = selectedLayer.getSource();
+    const selectedLayer = layersList[selectedIndex];
+    const source = selectedLayer.getSource();
+    const features = source.getFeatures();
 
-          // Try to get one feature to extract attributes
-          const features = source.getFeatures();
-          if (features.length === 0) return;
+    if (!features || features.length === 0) {
+      console.warn('No features found in this layer.');
+      return;
+    }
 
-          const attrs = Object.keys(features[0].getProperties()).filter(a => a !== 'geometry');
-          attrs.forEach(attr => {
-            const opt = document.createElement('option');
-            opt.value = attr;
-            opt.text = attr;
-            attributeSelect.appendChild(opt);
-          });
-        });
-      };
-    </script>
+    const attrs = Object.keys(features[0].getProperties()).filter(a => a !== 'geometry');
+    attrs.forEach(attr => {
+      const opt = document.createElement('option');
+      opt.value = attr;
+      opt.text = attr;
+      attributeSelect.appendChild(opt);
+    });
+  });
+}, 1000);
+</script>
   </body>
 </html>
