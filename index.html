@@ -58,6 +58,36 @@
         font-weight: 500;
         border-top: 1px solid #ccc;
       }
+      #legend {
+        position: absolute;
+        bottom: 60px;
+        left: 10px;
+        background-color: rgba(255, 255, 255, 0.95);
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        padding: 10px;
+        font-size: 13px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        max-width: 220px;
+      }
+      #legend h4 {
+        margin: 0 0 6px 0;
+        font-size: 14px;
+        font-weight: 600;
+        color: #333;
+        text-align: left;
+      }
+      .legend-item {
+        display: flex;
+        align-items: center;
+        margin-bottom: 4px;
+      }
+      .legend-color {
+        width: 18px;
+        height: 18px;
+        margin-right: 6px;
+        border: 1px solid #ccc;
+      }
       label {
         display: block;
         margin-top: 10px;
@@ -82,7 +112,7 @@
       }
     </style>
 
-    <title>QGIS2Web Map with Attribute Visualization</title>
+    <title>QGIS2Web Map with Attribute Visualization and Legend</title>
   </head>
   <body>
     <div id="container">
@@ -106,6 +136,9 @@
             <div id="popup-content"></div>
           </div>
         </div>
+
+        <!-- Dynamic Legend -->
+        <div id="legend" style="display:none;"></div>
 
         <div id="footer">
           Data Urbanism, Sem 3 Assignment. M.Arch | Urban Design, KRVIA
@@ -143,6 +176,7 @@
       setTimeout(() => {
         const layerSelect = document.getElementById('layerSelect');
         const attributeSelect = document.getElementById('attributeSelect');
+        const legend = document.getElementById('legend');
 
         if (typeof layersList === 'undefined' || layersList.length === 0) {
           console.error('layersList not found or empty');
@@ -171,6 +205,7 @@
         // Populate attributes when layer changes
         layerSelect.addEventListener('change', function() {
           attributeSelect.innerHTML = '<option value="">-- choose an attribute --</option>';
+          legend.style.display = 'none'; // hide legend
           const selectedIndex = this.value;
           if (selectedIndex === '') return;
 
@@ -192,7 +227,7 @@
           });
         });
 
-        // Attribute selection - dynamic symbology
+        // Attribute selection - dynamic symbology + legend
         attributeSelect.addEventListener('change', function() {
           const layerIndex = layerSelect.value;
           const attribute = this.value;
@@ -207,15 +242,12 @@
           // Get unique attribute values
           const values = [...new Set(features.map(f => f.get(attribute)))].filter(v => v !== undefined && v !== null);
 
-          // Generate a simple color palette
+          // Generate color palette
           const colors = ['#ff4d4d', '#ffa64d', '#ffff4d', '#80ff80', '#4dd2ff', '#b84dff'];
-
           const valueColorMap = {};
-          values.forEach((v, i) => {
-            valueColorMap[v] = colors[i % colors.length];
-          });
+          values.forEach((v, i) => valueColorMap[v] = colors[i % colors.length]);
 
-          // Apply new style to the layer
+          // Apply style to layer
           selectedLayer.setStyle(function(feature) {
             const val = feature.get(attribute);
             const color = valueColorMap[val] || '#cccccc';
@@ -225,7 +257,20 @@
             });
           });
 
-          console.log(`Applied color coding to ${attribute} in layer ${selectedLayer.get('title') || selectedLayer.get('name')}`);
+          // Build and show legend
+          legend.innerHTML = `<h4>${attribute}</h4>`;
+          values.forEach(v => {
+            const item = document.createElement('div');
+            item.className = 'legend-item';
+            item.innerHTML = `
+              <div class="legend-color" style="background-color:${valueColorMap[v]}"></div>
+              <span>${v}</span>
+            `;
+            legend.appendChild(item);
+          });
+          legend.style.display = 'block';
+
+          console.log(`Applied color coding and legend for ${attribute} in layer ${selectedLayer.get('title') || selectedLayer.get('name')}`);
         });
 
         if (typeof map !== 'undefined') map.updateSize();
