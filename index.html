@@ -22,14 +22,12 @@
         height: 100%;
         font-family: sans-serif;
       }
-
       #container {
         display: flex;
         flex-direction: row;
         height: 100vh;
         width: 100vw;
       }
-
       #sidebar {
         width: 250px;
         background-color: #f4f4f4;
@@ -37,40 +35,16 @@
         padding: 15px;
         box-sizing: border-box;
       }
-
       #map-container {
         position: relative;
         flex-grow: 1;
         height: 100%;
         overflow: hidden;
       }
-
       #map {
         width: 100%;
         height: 100%;
       }
-
-      #info-box {
-        position: absolute;
-        top: 10px;
-        right: 10px;
-        width: 280px;
-        background-color: white;
-        color: black;
-        border: 1px solid #ccc;
-        border-radius: 6px;
-        padding: 12px;
-        box-shadow: 0 2px 6px rgba(0,0,0,0.2);
-        font-size: 13px;
-        line-height: 1.4em;
-      }
-
-      #info-box h3 {
-        margin: 0 0 8px 0;
-        font-size: 16px;
-        font-weight: bold;
-      }
-
       #footer {
         position: absolute;
         bottom: 0;
@@ -84,7 +58,6 @@
         font-weight: 500;
         border-top: 1px solid #ccc;
       }
-
       #legend {
         position: absolute;
         bottom: 60px;
@@ -97,7 +70,6 @@
         box-shadow: 0 2px 5px rgba(0,0,0,0.1);
         max-width: 220px;
       }
-
       #legend h4 {
         margin: 0 0 6px 0;
         font-size: 14px;
@@ -105,27 +77,47 @@
         color: #333;
         text-align: left;
       }
-
       .legend-item {
         display: flex;
         align-items: center;
         margin-bottom: 4px;
       }
-
       .legend-color {
         width: 18px;
         height: 18px;
         margin-right: 6px;
         border: 1px solid #ccc;
       }
-
+      #infoBox {
+        position: absolute;
+        bottom: 60px;
+        right: 10px;
+        width: 260px;
+        background-color: white;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        padding: 12px;
+        font-size: 13px;
+        color: black;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        max-height: 250px;
+        overflow-y: auto;
+      }
+      #infoBox h4 {
+        margin: 0 0 6px 0;
+        font-size: 15px;
+        font-weight: bold;
+      }
+      #infoBox p {
+        margin: 0;
+        line-height: 1.3;
+      }
       label {
         display: block;
         margin-top: 10px;
         font-weight: 600;
         color: #333;
       }
-
       select {
         width: 100%;
         padding: 5px;
@@ -133,13 +125,11 @@
         border-radius: 4px;
         border: 1px solid #ccc;
       }
-
       .ol-control > * {
         background-color: #f8f8f8 !important;
         color: #444 !important;
         border-radius: 0px;
       }
-
       .ol-control {
         background-color: rgba(255,255,255,.4) !important;
         padding: 2px !important;
@@ -171,16 +161,20 @@
           </div>
         </div>
 
+        <!-- Dynamic Legend -->
+        <div id="legend" style="display:none;"></div>
+
         <!-- Info Box -->
-        <div id="info-box">
-          <h3>Moragaon</h3>
+        <div id="infoBox">
+          <h4>Moragaon</h4>
           <p>
-            Mora Gaon is a coastal gaothan region of Mumbai, informal settlement that is surrounded by sea on one side and mangroves on the other. The settlement originally belonged to the Koli (Fishing) community, which later diversified due to the extinction of fishing culture. Despite this, small parcels of land remain, which are used for allied fishing activities in the season. The settlement faces excessive heating due to insufficient air ventilation on streets and lack of pervious ground. Unlike other informal settlements, a network of courtyards is observed in a few parts of the settlement.
+            Mora Gaon is a coastal gaothan region of Mumbai, informal settlement that is surrounded by sea on one side and mangroves on the other. 
+            The settlement is originally belonged to ‘Koli (Fishing) community’ that later got diversified due to extinction of fishing culture. 
+            Despite the case, small parcel of land remains which is used to allied fishing activities in the season. 
+            The settlement faces excessive heating due to insufficient air ventilation on street and lack of pervious ground. 
+            Unlike other informal settlements, network of courtyards is observed in few parts of the settlement.
           </p>
         </div>
-
-        <!-- Legend -->
-        <div id="legend" style="display:none;"></div>
 
         <div id="footer">
           Data Urbanism, Sem 3 Assignment. M.Arch | Urban Design, KRVIA
@@ -255,7 +249,10 @@
           const source = selectedLayer.getSource();
           const features = source.getFeatures();
 
-          if (!features || features.length === 0) return;
+          if (!features || features.length === 0) {
+            console.warn('No features found in this layer.');
+            return;
+          }
 
           const attrs = Object.keys(features[0].getProperties()).filter(a => a !== 'geometry');
           attrs.forEach(attr => {
@@ -273,7 +270,8 @@
           if (layerIndex === '' || attribute === '') return;
 
           const selectedLayer = layersList[layerIndex];
-          const features = selectedLayer.getSource().getFeatures();
+          const source = selectedLayer.getSource();
+          const features = source.getFeatures();
 
           if (!features || features.length === 0) return;
 
@@ -283,7 +281,7 @@
           // Color palette
           const colors = ['#ff4d4d', '#ffa64d', '#ffff4d', '#80ff80', '#4dd2ff', '#b84dff'];
           const valueColorMap = {};
-          values.forEach((v,i) => valueColorMap[v] = colors[i % colors.length]);
+          values.forEach((v, i) => valueColorMap[v] = colors[i % colors.length]);
 
           // Apply style
           selectedLayer.setStyle(function(feature) {
@@ -300,7 +298,10 @@
           values.forEach(v => {
             const item = document.createElement('div');
             item.className = 'legend-item';
-            item.innerHTML = `<div class="legend-color" style="background-color:${valueColorMap[v]}"></div><span>${v}</span>`;
+            item.innerHTML = `
+              <div class="legend-color" style="background-color:${valueColorMap[v]}"></div>
+              <span>${v}</span>
+            `;
             legend.appendChild(item);
           });
           legend.style.display = 'block';
