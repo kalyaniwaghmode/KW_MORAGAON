@@ -34,10 +34,12 @@
         border-right: 1px solid #ccc;
         padding: 15px;
         box-sizing: border-box;
+        z-index: 1000;
       }
       #map {
         flex-grow: 1;
         height: 100%;
+        position: relative !important;
       }
       label {
         display: block;
@@ -63,7 +65,7 @@
       }
     </style>
 
-    <title>QGIS2Web Map with Layer/Attribute Panel</title>
+    <title>Map: Buildings Layer & Attribute</title>
   </head>
   <body>
     <div id="container">
@@ -96,7 +98,7 @@
     <script src="resources/photon-geocoder-autocomplete.min.js"></script>
     <script src="./resources/Autolinker.min.js"></script>
 
-    <!-- Layer and style scripts -->
+    <!-- Layers and styles -->
     <script src="layers/kalyani_plotboundaryplot_140725_1.js"></script>
     <script src="layers/kalyani_neighbourhood__neighbourhood_05_2.js"></script>
     <script src="layers/kalyani_waterbodywaterway_140725_3.js"></script>
@@ -127,43 +129,42 @@ setTimeout(() => {
   // Populate layer dropdown
   layersList.forEach((layer, index) => {
     const opt = document.createElement('option');
+    let name = '';
+
+    if (layer.get('title')) {
+      name = layer.get('title');
+    } else if (layer.values_ && layer.values_.title) {
+      name = layer.values_.title;
+    } else {
+      name = layer.get('name') || `Layer ${index + 1}`;
+      name = name.replace(/^lyr_/, '').replace(/_/g, ' ');
+    }
+
     opt.value = index;
-    layersList.forEach((layer, index) => {
-  const opt = document.createElement('option');
-
-  let name = '';
-  if (layer.get('title')) {
-    name = layer.get('title');
-  } else if (layer.values_ && layer.values_.title) {
-    name = layer.values_.title;
-  } else {
-    name = layer.get('name') || `Layer ${index + 1}`;
-    name = name.replace(/^lyr_/, '').replace(/_/g, ' ');
-  }
-
-  opt.value = index;
-  opt.text = name.trim();
-  layerSelect.appendChild(opt);
-});
+    opt.text = name.trim();
     layerSelect.appendChild(opt);
   });
 
-  // Populate attributes when layer changes
-  layerSelect.addEventListener('change', function() {
+  // Preselect the buildings layer
+  const preselectLayerName = 'kalyani_buildingsbuilding_main_bu_4';
+  let preselectIndex = -1;
+  layersList.forEach((layer, i) => {
+    const layerName = layer.get('name');
+    if (layerName && layerName.includes(preselectLayerName)) preselectIndex = i;
+  });
+
+  if (preselectIndex !== -1) {
+    layerSelect.value = preselectIndex;
+  }
+
+  // Populate attribute dropdown for the preselected layer
+  function populateAttributes(layerIndex) {
     attributeSelect.innerHTML = '<option value="">-- choose an attribute --</option>';
-
-    const selectedIndex = this.value;
-    if (selectedIndex === '') return;
-
-    const selectedLayer = layersList[selectedIndex];
+    const selectedLayer = layersList[layerIndex];
     const source = selectedLayer.getSource();
     const features = source.getFeatures();
 
-    if (!features || features.length === 0) {
-      console.warn('No features found in this layer.');
-      return;
-    }
-
+    if (!features || features.length === 0) return;
     const attrs = Object.keys(features[0].getProperties()).filter(a => a !== 'geometry');
     attrs.forEach(attr => {
       const opt = document.createElement('option');
@@ -171,8 +172,25 @@ setTimeout(() => {
       opt.text = attr;
       attributeSelect.appendChild(opt);
     });
+  }
+
+  if (preselectIndex !== -1) {
+    populateAttributes(preselectIndex);
+    attributeSelect.value = 'bldg_ht';
+  }
+
+  // When user changes layer
+  layerSelect.addEventListener('change', function() {
+    const selectedIndex = this.value;
+    if (selectedIndex === '') return;
+    populateAttributes(selectedIndex);
   });
-}, 1000);
+
+  // Ensure map redraws properly
+  if (typeof map !== 'undefined') {
+    map.updateSize();
+  }
+}, 1200);
 </script>
   </body>
 </html>
